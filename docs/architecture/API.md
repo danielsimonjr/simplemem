@@ -170,13 +170,17 @@ def __init__(
 | `clear_db` | `bool` | `False` | Clear existing database on init |
 | `enable_thinking` | `Optional[bool]` | `config.ENABLE_THINKING` | Enable deep thinking mode |
 | `use_streaming` | `Optional[bool]` | `config.USE_STREAMING` | Enable streaming responses |
-| `enable_planning` | `Optional[bool]` | `config.ENABLE_PLANNING` | Enable multi-query planning |
-| `enable_reflection` | `Optional[bool]` | `config.ENABLE_REFLECTION` | Enable reflection loops |
-| `max_reflection_rounds` | `Optional[int]` | `config.MAX_REFLECTION_ROUNDS` | Max reflection iterations |
-| `enable_parallel_processing` | `Optional[bool]` | `config.ENABLE_PARALLEL_PROCESSING` | Enable parallel memory building |
-| `max_parallel_workers` | `Optional[int]` | `config.MAX_PARALLEL_WORKERS` | Max parallel workers for building |
-| `enable_parallel_retrieval` | `Optional[bool]` | `config.ENABLE_PARALLEL_RETRIEVAL` | Enable parallel retrieval |
-| `max_retrieval_workers` | `Optional[int]` | `config.MAX_RETRIEVAL_WORKERS` | Max parallel workers for retrieval |
+| `enable_planning` | `Optional[bool]` | `True` | Enable multi-query planning |
+| `enable_reflection` | `Optional[bool]` | `True` | Enable reflection loops |
+| `max_reflection_rounds` | `Optional[int]` | `2` | Max reflection iterations |
+| `enable_parallel_processing` | `Optional[bool]` | `True` | Enable parallel memory building |
+| `max_parallel_workers` | `Optional[int]` | `4` | Max parallel workers for building |
+| `enable_parallel_retrieval` | `Optional[bool]` | `True` | Enable parallel retrieval |
+| `max_retrieval_workers` | `Optional[int]` | `3` | Max parallel workers for retrieval |
+
+The seven optional retrieval/parallel settings resolve in this order: constructor
+argument → `config.py` value (if defined) → built-in default (shown above).
+`config.py.example` defines none of them.
 
 ### Methods
 
@@ -1122,6 +1126,9 @@ print(dialogue)  # [2025-11-15T14:30:00] Alice: Let's meet at Starbucks tomorrow
 
 ### Parallel Processing (Runtime)
 
+Optional runtime overrides; `config.py.example` does not define them. The values
+shown are the built-in fallbacks.
+
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `ENABLE_PARALLEL_PROCESSING` | `bool` | `True` | Parallel memory building |
@@ -1130,6 +1137,9 @@ print(dialogue)  # [2025-11-15T14:30:00] Alice: Let's meet at Starbucks tomorrow
 | `MAX_RETRIEVAL_WORKERS` | `int` | `3` | Max workers for retrieval |
 
 ### Retrieval Features (Runtime)
+
+Optional runtime overrides; `config.py.example` does not define them. The values
+shown are the built-in fallbacks.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
@@ -1343,9 +1353,8 @@ system_local = SimpleMemSystem(
 
 ## API Versioning
 
-Current API Version: **1.0.0**
-
-The SimpleMem API follows semantic versioning:
+The repository publishes no version number yet (no package metadata). When
+versioning starts, the SimpleMem API will follow semantic versioning:
 - **MAJOR**: Breaking changes to public API
 - **MINOR**: New features, backward-compatible
 - **PATCH**: Bug fixes, backward-compatible

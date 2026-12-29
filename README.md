@@ -140,7 +140,7 @@ Memory is indexed across three **structured dimensions** for robust, multi-granu
 
 | 🔍 Layer | 📊 Type | 🎯 Purpose | 🛠️ Implementation |
 |---------|---------|------------|-------------------|
-| **Semantic** | Dense | Conceptual similarity | Vector embeddings (1024-d) |
+| **Semantic** | Dense | Conceptual similarity | Vector embeddings (model dimension: 384 default, 1024 with Qwen3-Embedding-0.6B) |
 | **Lexical** | Sparse | Exact term matching | BM25-style keyword index |
 | **Symbolic** | Metadata | Structured filtering | Timestamps, entities, persons |
 
@@ -210,7 +210,7 @@ $$k_{dyn} = \lfloor k_{base} \cdot (1 + \delta \cdot C_q) \rfloor$$
 ## 📦 Installation
 
 ### 📋 Requirements
-- 🐍 Python 3.10
+- 🐍 Python 3.10 or newer (CI byte-compiles on Python 3.13)
 - 🔑 OpenAI-compatible API (OpenAI, Qwen, Azure OpenAI, etc.)
 
 ### 🛠️ Setup
@@ -231,12 +231,12 @@ cp config.py.example config.py
 ### ⚙️ Configuration Example
 
 ```python
-# config.py
+# config.py (copied from config.py.example)
 OPENAI_API_KEY = "your-api-key"
 OPENAI_BASE_URL = None  # or custom endpoint for Qwen/Azure
 
-LLM_MODEL = "gpt-4.1-mini"
-EMBEDDING_MODEL = "Qwen/Qwen3-Embedding-0.6B"  # State-of-the-art retrieval
+LLM_MODEL = "gpt-4o-mini"
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"  # local default; use Qwen/Qwen3-Embedding-0.6B for paper runs
 ```
 
 ---
@@ -310,6 +310,28 @@ Use the exact configurations in `config.py`:
 - **🔍 Embedding**: Qwen3-Embedding-0.6B (1024-d)
 
 
+
+---
+
+## 📁 File Structure
+
+```
+SimpleMem/
+├── main.py                 # SimpleMemSystem entry point
+├── config.py.example       # Configuration template (copy to config.py)
+├── requirements.in         # Direct dependency declarations
+├── requirements.txt        # Compiled lock (uv pip compile)
+├── core/                   # Stage 1 and Stage 3 pipeline components
+├── database/               # LanceDB vector store
+├── models/                 # MemoryEntry, Dialogue models
+├── utils/                  # LLM client, embedding model
+├── test_locomo10.py        # LoCoMo-10 benchmark runner
+├── test_ref/               # Dataset loaders and evaluation metrics
+├── docs/                   # Documentation index (docs/README.md)
+└── fig/                    # Figures and demo media
+```
+
+Full documentation lives in the [documentation index](docs/README.md).
 
 ---
 

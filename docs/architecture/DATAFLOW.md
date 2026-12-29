@@ -342,7 +342,7 @@ MemoryEntry(
     "persons": ["Alice", "Bob"],
     "entities": ["new product"],
     "topic": "Product discussion meeting arrangement",
-    "vector": [0.0234, -0.0891, 0.1234, ...]  # 1024-dimensional
+    "vector": [0.0234, -0.0891, 0.1234, ...]  # model dimension (384 for default MiniLM)
 }
 ```
 
