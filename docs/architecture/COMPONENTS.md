@@ -123,13 +123,17 @@ def __init__(
 | `clear_db` | `bool` | `False` | Clear existing database on init |
 | `enable_thinking` | `Optional[bool]` | `config.ENABLE_THINKING` | Enable deep thinking mode (Qwen) |
 | `use_streaming` | `Optional[bool]` | `config.USE_STREAMING` | Enable streaming responses |
-| `enable_planning` | `Optional[bool]` | `config.ENABLE_PLANNING` | Enable multi-query planning |
-| `enable_reflection` | `Optional[bool]` | `config.ENABLE_REFLECTION` | Enable reflection-based retrieval |
-| `max_reflection_rounds` | `Optional[int]` | `config.MAX_REFLECTION_ROUNDS` | Maximum reflection iterations |
+| `enable_planning` | `Optional[bool]` | `True` | Enable multi-query planning |
+| `enable_reflection` | `Optional[bool]` | `True` | Enable reflection-based retrieval |
+| `max_reflection_rounds` | `Optional[int]` | `2` | Maximum reflection iterations |
 | `enable_parallel_processing` | `Optional[bool]` | `True` | Enable parallel memory building |
-| `max_parallel_workers` | `Optional[int]` | `3` | Max workers for memory building |
+| `max_parallel_workers` | `Optional[int]` | `4` | Max workers for memory building |
 | `enable_parallel_retrieval` | `Optional[bool]` | `True` | Enable parallel query execution |
 | `max_retrieval_workers` | `Optional[int]` | `3` | Max workers for retrieval |
+
+The seven optional retrieval/parallel settings resolve in this order: constructor
+argument → `config.py` value (if defined) → built-in default (shown above).
+`config.py.example` defines none of them.
 
 ### Internal Components
 
@@ -1455,6 +1459,10 @@ str(dialogue)  # "[2025-11-15T14:30:00] Alice: Let's meet tomorrow"
 
 **Location**: `config.py` (copied from `config.py.example`)
 
+The retrieval and parallel-processing settings below are optional runtime
+overrides read with `getattr(config, ...)`. `config.py.example` does not define
+them; the values shown are the built-in fallbacks.
+
 ### LLM Configuration
 
 | Setting | Type | Default | Description |
@@ -1462,7 +1470,7 @@ str(dialogue)  # "[2025-11-15T14:30:00] Alice: Let's meet tomorrow"
 | `OPENAI_API_KEY` | `str` | Required | OpenAI API key |
 | `OPENAI_BASE_URL` | `str` | `None` | Custom OpenAI-compatible endpoint |
 | `LLM_MODEL` | `str` | `"gpt-4o-mini"` | LLM model name |
-| `EMBEDDING_MODEL` | `str` | `"Qwen/Qwen3-Embedding-0.6B"` | Embedding model |
+| `EMBEDDING_MODEL` | `str` | `"sentence-transformers/all-MiniLM-L6-v2"` | Embedding model |
 
 ### Advanced LLM Features
 
@@ -1515,7 +1523,7 @@ str(dialogue)  # "[2025-11-15T14:30:00] Alice: Let's meet tomorrow"
 OPENAI_API_KEY = "your-api-key"
 OPENAI_BASE_URL = None  # or "https://dashscope.aliyuncs.com/compatible-mode/v1"
 LLM_MODEL = "gpt-4o-mini"
-EMBEDDING_MODEL = "Qwen/Qwen3-Embedding-0.6B"
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 
 # Advanced Features
 ENABLE_THINKING = False

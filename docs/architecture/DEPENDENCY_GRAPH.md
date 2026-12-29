@@ -97,8 +97,8 @@ These are the essential packages required for SimpleMem to function:
 |---------|---------|---------|---------|
 | `openai` | 2.3.0 | LLM API client | `utils/llm_client.py` |
 | `lancedb` | 0.25.3 | Vector database | `database/vector_store.py` |
-| `pyarrow` | 22.0.0 | Data serialization for LanceDB | `database/vector_store.py` |
-| `sentence-transformers` | 5.1.1 | Embedding models | `utils/embedding.py` |
+| `pyarrow` | 23.0.1 | Data serialization for LanceDB | `database/vector_store.py` |
+| `sentence-transformers` | 5.6.0 | Embedding models | `utils/embedding.py` |
 | `pydantic` | 2.12.0 | Data validation/models | `models/memory_entry.py` |
 | `numpy` | 2.2.6 | Array operations | `utils/embedding.py`, `database/vector_store.py` |
 | `dateparser` | 1.2.2 | Date parsing | `core/hybrid_retriever.py` |
@@ -107,21 +107,20 @@ These are the essential packages required for SimpleMem to function:
 
 | Package | Version | Purpose | Used By |
 |---------|---------|---------|---------|
-| `torch` | 2.8.0 | Deep learning backend | `sentence-transformers`, `bert-score` |
-| `transformers` | 4.57.0 | Transformer models | `sentence-transformers` |
-| `accelerate` | 1.10.1 | Training optimization | `sentence-transformers` |
+| `torch` | 2.13.0 | Deep learning backend | `sentence-transformers`, `bert-score` |
+| `transformers` | 5.12.1 | Transformer models | `sentence-transformers` |
 | `tokenizers` | 0.22.1 | Fast tokenization | `transformers` |
 | `safetensors` | 0.6.2 | Safe tensor storage | `transformers` |
-| `huggingface-hub` | 0.35.3 | Model downloading | `sentence-transformers` |
+| `huggingface-hub` | 1.21.0 | Model downloading | `sentence-transformers` |
 
 ### Evaluation/Testing Dependencies
 
 | Package | Version | Purpose | Used By |
 |---------|---------|---------|---------|
-| `nltk` | 3.9.2 | Natural language processing | `test_locomo10.py` |
+| `nltk` | 3.10.0 | Natural language processing | `test_locomo10.py` |
 | `rouge-score` | 0.1.2 | ROUGE metrics | `test_locomo10.py` |
 | `bert-score` | 0.3.13 | BERTScore metrics | `test_locomo10.py` |
-| `scikit-learn` | 1.7.2 | Machine learning utilities | Evaluation metrics |
+| `scikit-learn` | 1.7.2 | Machine learning utilities | Transitive (via `sentence-transformers`) |
 
 ### Transitive Dependencies (Selected)
 
@@ -129,7 +128,6 @@ These are the essential packages required for SimpleMem to function:
 |---------|-------------|---------|
 | `httpx` | `openai` | HTTP client |
 | `anyio` | `openai` | Async I/O |
-| `tqdm` | `sentence-transformers` | Progress bars |
 | `pandas` | `lancedb` | DataFrame operations |
 | `scipy` | `scikit-learn` | Scientific computing |
 
@@ -145,9 +143,9 @@ simplemem
 │   ├── pyarrow>=12.0.0
 │   ├── pandas>=1.4.0
 │   └── lance-namespace>=0.0.20
-├── sentence-transformers==5.1.1
-│   ├── torch>=1.11.0
-│   ├── transformers>=4.34.0
+├── sentence-transformers==5.6.0
+│   ├── torch>=2.13.0
+│   ├── transformers>=5.0.0
 │   ├── huggingface-hub>=0.15.1
 │   └── numpy>=1.20.0
 ├── pydantic==2.12.0
@@ -168,6 +166,8 @@ simplemem/
 ├── main.py                    # Application entry point
 ├── config.py                  # Configuration (user-created)
 ├── config.py.example          # Configuration template
+├── requirements.in            # Direct dependency declarations
+├── requirements.txt           # Compiled lock (uv pip compile)
 │
 ├── core/                      # Core business logic
 │   ├── __init__.py           # Package exports
@@ -264,7 +264,7 @@ __all__ = ['LLMClient', 'EmbeddingModel']
 
 | Module | Imports | Imported By |
 |--------|---------|-------------|
-| `main.py` | `models.memory_entry`, `utils.llm_client`, `utils.embedding`, `database.vector_store`, `core.memory_builder`, `core.hybrid_retriever`, `core.answer_generator`, `config` | - |
+| `main.py` | `models.memory_entry`, `utils.llm_client`, `utils.embedding`, `database.vector_store`, `core.memory_builder`, `core.hybrid_retriever`, `core.answer_generator`, `config` | `test_locomo10.py` |
 | `core/memory_builder.py` | `models.memory_entry`, `utils.llm_client`, `database.vector_store`, `config` | `main.py` |
 | `core/hybrid_retriever.py` | `models.memory_entry`, `utils.llm_client`, `database.vector_store`, `config`, `dateparser` | `main.py` |
 | `core/answer_generator.py` | `models.memory_entry`, `utils.llm_client`, `config` | `main.py` |
@@ -963,23 +963,27 @@ from models.memory_entry import Dialogue
 
 | Package | Min Version | Max Tested | Notes |
 |---------|-------------|------------|-------|
-| Python | 3.8 | 3.12 | Type hints, async features |
-| `openai` | 1.0.0 | 2.3.0 | New API structure in 1.0+ |
-| `lancedb` | 0.20.0 | 0.25.3 | API stability |
-| `sentence-transformers` | 4.0.0 | 5.1.1 | Qwen3 support in 5.x |
-| `pydantic` | 2.0.0 | 2.12.0 | v2 model syntax |
-| `torch` | 2.0.0 | 2.8.0 | CUDA compatibility |
-| `numpy` | 1.24.0 | 2.2.6 | Array API changes |
+| Python | 3.10 | 3.13 | CI byte-compiles on 3.13 |
+| `openai` | 2.3.0 | 2.3.0 | Exact pin in `requirements.txt` |
+| `lancedb` | 0.25.3 | 0.25.3 | Exact pin in `requirements.txt` |
+| `sentence-transformers` | 5.6.0 | 5.6.0 | Floor `>=5.6.0`; allows transformers 5.x |
+| `transformers` | 5.0.0 | 5.12.1 | Floor clears Trainer RCE (Dependabot #43) |
+| `pydantic` | 2.12.0 | 2.12.0 | Exact pin; v2 model syntax |
+| `torch` | 2.13.0 | 2.13.0 | Floor `>=2.13.0`; clears jit advisory |
+| `numpy` | 2.2.6 | 2.2.6 | Exact pin in `requirements.txt` |
 
 ### Critical Version Constraints
 
 ```
-# requirements.txt (key constraints)
-openai>=1.0.0,<3.0.0        # v1 API required
-lancedb>=0.20.0             # Modern schema support
-sentence-transformers>=4.0  # Query prompt support
-pydantic>=2.0.0             # v2 model syntax
-torch>=2.0.0                # Modern features
+# requirements.in (key constraints)
+openai==2.3.0                 # exact pin
+lancedb==0.25.3               # exact pin
+sentence-transformers>=5.6.0  # allows transformers<6.0.0
+transformers>=5.0.0           # clears Trainer RCE advisory
+torch>=2.13.0                 # clears torch.jit.script advisory
+pillow>=12.3.0                # clears 10 of 14 high alerts
+setuptools>=83.0.0            # build-backend advisory
+pydantic==2.12.0              # v2 model syntax
 ```
 
 ### Version Update Impact
@@ -987,6 +991,7 @@ torch>=2.0.0                # Modern features
 | Package Update | Impact | Migration Notes |
 |---------------|--------|-----------------|
 | `openai` 1.x → 2.x | Low | API compatible |
+| `transformers` 4.x → 5.x | Medium | 4.57.0 was yanked; needs `sentence-transformers>=5.6.0` |
 | `pydantic` 1.x → 2.x | High | Model syntax changes |
 | `lancedb` major | Medium | Schema may need update |
 | `sentence-transformers` 4.x → 5.x | Low | New models available |
@@ -1000,21 +1005,25 @@ torch>=2.0.0                # Modern features
 
 ```
 openai==2.3.0
+tiktoken==0.12.0
 lancedb==0.25.3
-pyarrow==22.0.0
-sentence-transformers==5.1.1
+pyarrow==23.0.1
+sentence-transformers==5.6.0
 pydantic==2.12.0
 numpy==2.2.6
 dateparser==1.2.2
+transformers>=5.0.0   # installed 5.12.1; declared floor
+torch>=2.13.0         # installed 2.13.0; declared floor
+pillow>=12.3.0        # installed 12.3.0; declared floor
+setuptools>=83.0.0    # installed 83.0.0; declared floor
 ```
 
 ### Direct Dependencies (Testing)
 
 ```
-nltk==3.9.2
+nltk==3.10.0
 rouge-score==0.1.2
 bert-score==0.3.13
-scikit-learn==1.7.2
 tqdm==4.67.1
 ```
 
@@ -1022,10 +1031,10 @@ tqdm==4.67.1
 
 | Category | Count |
 |----------|-------|
-| Direct (production) | 7 |
-| Direct (testing) | 5 |
-| Transitive | ~130 |
-| **Total** | ~145 |
+| Direct (production) | 12 |
+| Direct (testing) | 4 |
+| Transitive | 61 |
+| **Total** | 77 |
 
 ### Dependency Size Impact
 
@@ -1044,13 +1053,13 @@ For minimal deployment:
 
 ```python
 # Minimal requirements (no testing, no CUDA)
-openai>=1.0.0
-lancedb>=0.20.0
-pyarrow>=12.0.0
-sentence-transformers>=4.0.0
-pydantic>=2.0.0
-numpy>=1.24.0
-dateparser>=1.0.0
+openai==2.3.0
+lancedb==0.25.3
+pyarrow==23.0.1
+sentence-transformers>=5.6.0
+pydantic==2.12.0
+numpy==2.2.6
+dateparser==1.2.2
 ```
 
 For CPU-only deployment, add:

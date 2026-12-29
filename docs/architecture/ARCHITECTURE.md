@@ -183,7 +183,7 @@ The SimpleMem pipeline implements a three-stage process based on the paper's Sem
 │  │   ┌──────────────┐  ┌──────────────┐  ┌──────────────────────┐     │    │
 │  │   │ Semantic     │  │ Lexical      │  │ Symbolic             │     │    │
 │  │   │ Dense Vector │  │ BM25 Keywords│  │ Metadata Constraints │     │    │
-│  │   │ (1024-d)     │  │              │  │ (time, persons, etc.)│     │    │
+│  │   │ (d-dim)      │  │              │  │ (time, persons, etc.)│     │    │
 │  │   └──────────────┘  └──────────────┘  └──────────────────────┘     │    │
 │  └─────────────────────────────────────────────────────────────────────┘    │
 │       │                                                                      │
@@ -300,7 +300,7 @@ The memory builder uses a carefully designed prompt that:
 
 | Layer | Type | Storage | Purpose |
 |-------|------|---------|---------|
-| **Semantic** | Dense | 1024-d vectors | Conceptual similarity |
+| **Semantic** | Dense | d-dim vectors (384 for the default `all-MiniLM-L6-v2`, 1024 for Qwen3-Embedding-0.6B) | Conceptual similarity |
 | **Lexical** | Sparse | Keywords list | Exact term matching |
 | **Symbolic** | Metadata | Structured fields | Hard filtering constraints |
 
@@ -325,7 +325,7 @@ schema = pa.schema([
     pa.field("persons", pa.list_(pa.string())),      # Symbolic layer
     pa.field("entities", pa.list_(pa.string())),     # Symbolic layer
     pa.field("topic", pa.string()),                  # Symbolic layer
-    pa.field("vector", pa.list_(pa.float32(), 1024)) # Dense embedding
+    pa.field("vector", pa.list_(pa.float32(), self.embedding_model.dimension)) # Dense embedding
 ])
 ```
 
@@ -700,7 +700,7 @@ Requirements:
 │ persons               │ list<string>                     │
 │ entities              │ list<string>                     │
 │ topic                 │ string                           │
-│ vector                │ list<float32>[1024]              │
+│ vector                │ list<float32>[dimension]         │
 └───────────────────────┴──────────────────────────────────┘
 ```
 
@@ -829,7 +829,7 @@ def encode_documents(self, documents: List[str]) -> np.ndarray:
 | Parameter | Default | Description |
 |-----------|---------|-------------|
 | `enable_parallel_processing` | True | Enable parallel memory building |
-| `max_parallel_workers` | 3 | Workers for memory building |
+| `max_parallel_workers` | 4 | Workers for memory building |
 | `enable_parallel_retrieval` | True | Enable parallel query execution |
 | `max_retrieval_workers` | 3 | Workers for retrieval |
 
