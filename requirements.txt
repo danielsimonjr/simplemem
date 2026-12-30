@@ -12,8 +12,9 @@ anyio==4.11.0
     #   openai
 bert-score==0.3.13
     # via -r requirements.in
-certifi==2025.10.5
+certifi==2026.11.20
     # via
+    #   -r requirements.in
     #   httpcore
     #   httpx
     #   requests
