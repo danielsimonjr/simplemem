@@ -35,3 +35,6 @@ pillow>=12.3.0
 
 # setuptools is transitive (build backends). Advisory <83.0.0.
 setuptools>=83.0.0
+
+# Keep the CA bundle at or above the version in the security update.
+certifi>=2026.10.18
